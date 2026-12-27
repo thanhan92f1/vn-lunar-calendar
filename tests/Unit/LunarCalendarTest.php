@@ -42,7 +42,9 @@ final class LunarCalendarTest extends TestCase
     }
 
     /**
-     * Leap months. 1984/1985 from Hồ Ngọc Đức's worked example; the others
+     * Leap months. 1984/1985 from Hồ Ngọc Đức's worked example; 1987 from the
+     * Vietnamese almanac at https://www.xemlicham.com/am-lich/nam/1987 (leap
+     * month 7 from 24/8/1987, while China had leap month 6); the others
      * agree with the Hong Kong Observatory tables.
      *
      * @return iterable<string, array{int, ?int}>
@@ -51,7 +53,7 @@ final class LunarCalendarTest extends TestCase
     {
         yield '1984 (China: leap 10)' => [1984, null];
         yield '1985 (Vietnam only)' => [1985, 2];
-        yield '1987' => [1987, 6];
+        yield '1987 (China: leap 6)' => [1987, 7];
         yield '2001' => [2001, 4];
         yield '2004' => [2004, 2];
         yield '2006' => [2006, 7];
@@ -79,6 +81,12 @@ final class LunarCalendarTest extends TestCase
     {
         self::assertSame(10, (new LunarCalendar(LunarCalendar::CHINA_UTC_OFFSET))->leapMonth(1984));
         self::assertNull((new LunarCalendar(LunarCalendar::CHINA_UTC_OFFSET))->leapMonth(1985));
+    }
+
+    public function testVietnameseAndChineseLeapMonthsDifferIn1987(): void
+    {
+        self::assertSame('1987-08-24', (string) self::calendar()->toSolar(1987, 7, 1, true));
+        self::assertSame(6, (new LunarCalendar(LunarCalendar::CHINA_UTC_OFFSET))->leapMonth(1987));
     }
 
     public function testWorkedExample1984And1985(): void
