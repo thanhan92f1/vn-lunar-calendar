@@ -43,7 +43,7 @@ final class LunarMacros
         });
 
         // Carbon binds static macros to the class they are called on.
-        Carbon::macro('fromLunar', static function (
+        Carbon::macro('fromLunar', function (
             int $year,
             int $month,
             int $day,
@@ -53,7 +53,7 @@ final class LunarMacros
             $date = $calendar->toSolar($year, $month, $day, $leapMonth)->toDateTimeImmutable($timezone);
 
             /** @var class-string<CarbonInterface> $class */
-            $class = static::class;
+            $class = static::class; // @phpstan-ignore varTag.nativeType (the scope is rebound to the called class)
 
             return $class::instance($date);
         });

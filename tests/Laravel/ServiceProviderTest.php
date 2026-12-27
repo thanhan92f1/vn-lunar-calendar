@@ -12,16 +12,18 @@ use VnLunar\Laravel\Facades\Lunar;
 use VnLunar\Laravel\Rules\LunarDateRule;
 use VnLunar\LunarCalendar;
 use VnLunar\LunarDate;
+use VnLunar\SolarDate;
 
 final class ServiceProviderTest extends TestCase
 {
     public function testSingletons(): void
     {
-        $calendar = $this->app?->make(LunarCalendar::class);
-        self::assertInstanceOf(LunarCalendar::class, $calendar);
-        self::assertSame($calendar, $this->app?->make(LunarCalendar::class));
+        $calendar = $this->app->make(LunarCalendar::class);
+        self::assertSame($calendar, $this->app->make(LunarCalendar::class));
         self::assertSame(7.0, $calendar->utcOffset());
-        self::assertInstanceOf(PublicHolidays::class, $this->app?->make(PublicHolidays::class));
+        $holidays = $this->app->make(PublicHolidays::class);
+        self::assertSame($holidays, $this->app->make(PublicHolidays::class));
+        self::assertTrue($holidays->isHoliday(SolarDate::of(2025, 9, 1)));
     }
 
     public function testFacade(): void
@@ -32,22 +34,22 @@ final class ServiceProviderTest extends TestCase
 
     public function testToLunarMacro(): void
     {
-        $lunar = call_user_func([Carbon::parse('2025-01-29 08:00'), 'toLunar']);
+        $lunar = Carbon::parse('2025-01-29 08:00')->__call('toLunar', []);
         self::assertInstanceOf(LunarDate::class, $lunar);
         self::assertSame('2025-01-01', (string) $lunar);
 
-        $immutable = call_user_func([CarbonImmutable::parse('2023-04-05'), 'toLunar']);
+        $immutable = CarbonImmutable::parse('2023-04-05')->__call('toLunar', []);
         self::assertInstanceOf(LunarDate::class, $immutable);
         self::assertSame('2023-L02-15', (string) $immutable);
     }
 
     public function testFromLunarMacroReturnsTheCalledClass(): void
     {
-        $mutable = call_user_func([Carbon::class, 'fromLunar'], 2023, 2, 15, true, 'Asia/Ho_Chi_Minh');
+        $mutable = Carbon::__callStatic('fromLunar', [2023, 2, 15, true, 'Asia/Ho_Chi_Minh']);
         self::assertInstanceOf(Carbon::class, $mutable);
         self::assertSame('2023-04-05 00:00:00 +07:00', $mutable->format('Y-m-d H:i:s P'));
 
-        $immutable = call_user_func([CarbonImmutable::class, 'fromLunar'], 2025, 3, 10);
+        $immutable = CarbonImmutable::__callStatic('fromLunar', [2025, 3, 10]);
         self::assertInstanceOf(CarbonImmutable::class, $immutable);
         self::assertSame('2025-04-07', $immutable->format('Y-m-d'));
     }
