@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<ruleset name="vn-lunar-calendar">
+  <description>PSR-12 coding standard.</description>
+  <file>src</file>
+  <file>tests</file>
+  <arg name="extensions" value="php"/>
+  <arg name="colors"/>
+  <arg value="sp"/>
+  <rule ref="PSR12"/>
+</ruleset>
