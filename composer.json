@@ -39,6 +39,16 @@
     "analyse": "phpstan analyse --memory-limit=1G",
     "lint": "phpcs"
   },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "VnLunar\\Laravel\\VnLunarServiceProvider"
+      ],
+      "aliases": {
+        "Lunar": "VnLunar\\Laravel\\Facades\\Lunar"
+      }
+    }
+  },
   "config": {
     "sort-packages": true
   },
