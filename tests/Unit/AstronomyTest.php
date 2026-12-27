@@ -44,11 +44,11 @@ final class AstronomyTest extends TestCase
         self::assertSame(-1, Astronomy::lunationAtOrBefore(2451550.0));
     }
 
-    public function testSunLongitudeMatchesMeeusExample25a(): void
+    public function testSunLongitudeMatchesMeeusExample25b(): void
     {
-        // Meeus example 25.a: 1992-10-13.0 TT, apparent longitude 199.90895°.
+        // Meeus example 25.b (VSOP87): 1992-10-13.0 TT, apparent longitude 199°54'21.6".
         $jdUt = 2448908.5 - Astronomy::deltaT(1992.78) / 86400.0;
-        self::assertEqualsWithDelta(199.90895, Astronomy::sunLongitude($jdUt), 0.001);
+        self::assertEqualsWithDelta(199.9060, Astronomy::sunLongitude($jdUt), 0.0003);
     }
 
     public function testSunReachesLongitude(): void

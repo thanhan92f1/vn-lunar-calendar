@@ -8,7 +8,7 @@ namespace VnLunar\Internal;
  * Low-level astronomy used by the calendar.
  *
  * All formulas follow Jean Meeus, "Astronomical Algorithms" (2nd ed., 1998):
- * chapter 7 (Julian day), chapter 25 (solar coordinates, lower accuracy) and
+ * chapter 7 (Julian day), chapters 22, 25 and 32 (solar coordinates) and
  * chapter 49 (phases of the Moon). Delta T uses the polynomial expressions
  * published by Espenak and Meeus for NASA's Five Millennium Canon of Solar
  * Eclipses.
@@ -247,24 +247,27 @@ final class Astronomy
     /**
      * Apparent geocentric ecliptic longitude of the Sun in degrees [0, 360).
      *
-     * Meeus chapter 25, lower accuracy method (about 0.01 degree).
+     * Geometric longitude from the abridged VSOP87 series (Meeus ch. 32),
+     * converted to the FK5 frame, plus nutation in longitude (Meeus ch. 22,
+     * 0.5" approximation) and aberration (Meeus ch. 25).
      */
     public static function sunLongitude(float $jdUt): float
     {
         $jdTt = $jdUt + self::deltaT(self::decimalYear($jdUt)) / 86400.0;
         $t = ($jdTt - 2451545.0) / 36525.0;
-        $t2 = $t * $t;
+        $tau = $t / 10.0;
 
-        $meanLongitude = 280.46646 + 36000.76983 * $t + 0.0003032 * $t2;
-        $meanAnomaly = self::DEG * (357.52911 + 35999.05029 * $t - 0.0001537 * $t2);
-        $centre = (1.914602 - 0.004817 * $t - 0.000014 * $t2) * sin($meanAnomaly)
-            + (0.019993 - 0.000101 * $t) * sin(2 * $meanAnomaly)
-            + 0.000289 * sin(3 * $meanAnomaly);
-        $omega = self::DEG * (125.04 - 1934.136 * $t);
+        $geometric = Vsop87Earth::longitude($tau) / self::DEG + 180.0 - 0.09033 / 3600.0;
 
-        $apparent = $meanLongitude + $centre - 0.00569 - 0.00478 * sin($omega);
+        $omega = self::DEG * (125.04452 - 1934.136261 * $t);
+        $sunMean = self::DEG * (280.4665 + 36000.7698 * $t);
+        $moonMean = self::DEG * (218.3165 + 481267.8813 * $t);
+        $nutation = -17.20 * sin($omega) - 1.32 * sin(2 * $sunMean)
+            - 0.23 * sin(2 * $moonMean) + 0.21 * sin(2 * $omega);
 
-        return self::normalizeDegrees($apparent);
+        $aberration = -20.4898 / Vsop87Earth::radius($tau);
+
+        return self::normalizeDegrees($geometric + ($nutation + $aberration) / 3600.0);
     }
 
     /**

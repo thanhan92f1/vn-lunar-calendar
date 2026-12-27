@@ -62,7 +62,7 @@ final class RoundTripTest extends TestCase
         }
 
         self::assertSame([], $failures);
-        $this->addToAssertionCount($last - $first);
+        $this->addToAssertionCount(max(0, $last - $first));
     }
 
     #[DataProvider('offsets')]

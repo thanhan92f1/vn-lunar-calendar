@@ -16,7 +16,8 @@ use VnLunar\LunarCalendar;
  * https://www.hko.gov.hk/en/gts/time/conversion1_text.htm, 1901-2100) and
  * compiled year by year at https://www.pinyin.info/chinese_new_year/.
  *
- * With a UTC+8 offset the same algorithm must reproduce the Chinese table.
+ * With the Chinese meridian (UTC+8, Beijing mean time before 1929) the same
+ * algorithm must reproduce the Chinese table.
  * With UTC+7 it must reproduce it except where the time zone moves a new
  * moon or the December solstice to another civil day; those years are
  * listed below with their sources.
@@ -31,17 +32,32 @@ final class NewYearTableTest extends TestCase
      * 1968: North Vietnam adopted UTC+7 for its calendar in August 1967 and
      * celebrated Tết Mậu Thân on 29 January 1968, one day before South
      * Vietnam and China (same source, "Âm lịch Việt Nam qua các thời kỳ").
+     * 1903, 1935, 1965, 1969: the new moon falls between 16:00 and 17:00 UT,
+     * i.e. before midnight at UTC+7 but after midnight at UTC+8. Printed
+     * almanacs of 1903-1965 still followed the Chinese (UTC+8) calendar; the
+     * library applies the modern UTC+7 rule throughout, see the README.
      */
     private const VIETNAM_DIFFERENCES = [
+        1903 => '1903-01-28',
+        1935 => '1935-02-03',
+        1965 => '1965-02-01',
         1968 => '1968-01-29',
+        1969 => '1969-02-16',
         1985 => '1985-01-21',
         2007 => '2007-02-17',
         2030 => '2030-02-02',
         2053 => '2053-02-18',
     ];
 
+    /**
+     * Until 1928 the Chinese calendar was reckoned in Beijing local mean time
+     * (116°24' E); UTC+8 has been used since 1929.
+     */
+    private const BEIJING_MEAN_TIME = 116.4 / 15.0;
+
     private static ?LunarCalendar $vietnam = null;
     private static ?LunarCalendar $china = null;
+    private static ?LunarCalendar $beijing = null;
 
     /**
      * @return iterable<string, array{int, string}>
@@ -63,11 +79,15 @@ final class NewYearTableTest extends TestCase
     }
 
     #[DataProvider('chineseNewYear')]
-    public function testReproducesTheChineseCalendarAtUtcPlus8(int $year, string $expected): void
+    public function testReproducesTheChineseCalendar(int $year, string $expected): void
     {
-        self::$china ??= new LunarCalendar(LunarCalendar::CHINA_UTC_OFFSET);
+        if ($year < 1929) {
+            $calendar = self::$beijing ??= new LunarCalendar(self::BEIJING_MEAN_TIME);
+        } else {
+            $calendar = self::$china ??= new LunarCalendar(LunarCalendar::CHINA_UTC_OFFSET);
+        }
 
-        self::assertSame($expected, (string) self::$china->newYearDay($year));
+        self::assertSame($expected, (string) $calendar->newYearDay($year));
     }
 
     #[DataProvider('chineseNewYear')]
