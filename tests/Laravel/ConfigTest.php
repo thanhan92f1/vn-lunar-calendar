@@ -22,12 +22,12 @@ final class ConfigTest extends TestCase
 
     public function testConfigurationIsApplied(): void
     {
-        $calendar = $this->app->make(LunarCalendar::class);
+        $calendar = $this->service(LunarCalendar::class);
         self::assertSame(8.0, $calendar->utcOffset());
         // UTC+8 gives the Chinese date for Tết 2007.
         self::assertSame('2007-02-18', (string) $calendar->newYearDay(2007));
 
-        $holidays = $this->app->make(PublicHolidays::class);
+        $holidays = $this->service(PublicHolidays::class);
         self::assertTrue($holidays->isHoliday(SolarDate::of(2025, 9, 3)));
         self::assertFalse($holidays->isHoliday(SolarDate::of(2025, 1, 28)));
     }

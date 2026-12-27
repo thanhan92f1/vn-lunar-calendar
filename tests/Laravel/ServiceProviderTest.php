@@ -18,11 +18,11 @@ final class ServiceProviderTest extends TestCase
 {
     public function testSingletons(): void
     {
-        $calendar = $this->app->make(LunarCalendar::class);
-        self::assertSame($calendar, $this->app->make(LunarCalendar::class));
+        $calendar = $this->service(LunarCalendar::class);
+        self::assertSame($calendar, $this->service(LunarCalendar::class));
         self::assertSame(7.0, $calendar->utcOffset());
-        $holidays = $this->app->make(PublicHolidays::class);
-        self::assertSame($holidays, $this->app->make(PublicHolidays::class));
+        $holidays = $this->service(PublicHolidays::class);
+        self::assertSame($holidays, $this->service(PublicHolidays::class));
         self::assertTrue($holidays->isHoliday(SolarDate::of(2025, 9, 1)));
     }
 

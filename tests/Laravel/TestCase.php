@@ -30,4 +30,19 @@ abstract class TestCase extends Orchestra
     {
         return ['Lunar' => Lunar::class];
     }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $abstract
+     *
+     * @return T
+     */
+    protected function service(string $abstract): object
+    {
+        $app = $this->app;
+        self::assertNotNull($app);
+
+        return $app->make($abstract);
+    }
 }
